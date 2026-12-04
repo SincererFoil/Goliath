@@ -179,7 +179,8 @@ public class RandomTeleportService {
                             default -> null;
                         };
 
-                        if (!Objects.equals(server.dimension(), dimension)) continue;                        if (!"ONLINE".equals(server.status())) continue;
+                        if (!Objects.equals(server.dimension(), dimension)) continue;
+                        if (!"ONLINE".equals(server.status())) continue;
                         if (server.serverName() == null || server.serverName().isBlank()) continue;
                         if (server.timestamp() > System.currentTimeMillis()) continue;
                         if (System.currentTimeMillis() - server.timestamp() > HEARTBEAT_TIMEOUT) continue;

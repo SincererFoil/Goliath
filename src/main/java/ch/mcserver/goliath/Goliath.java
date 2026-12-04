@@ -26,6 +26,7 @@ import ch.mcserver.goliath.history.HistoryEventListener;
 import ch.mcserver.goliath.history.HistroyLogTypes;
 import ch.mcserver.goliath.history.SnapshotRequestManager;
 import ch.mcserver.goliath.listener.*;
+import ch.mcserver.goliath.player.PlayerKickSubscriber;
 import ch.mcserver.goliath.player.ProxyPlayerConnectionListener;
 import ch.mcserver.goliath.player.alts.GeoIpService;
 import ch.mcserver.goliath.player.alts.IpHasher;
@@ -103,6 +104,8 @@ public class Goliath {
     private SectorTransferService sectorTransferService;
     private RandomTeleportService randomTeleportService;
 
+    private PlayerKickSubscriber playerKickSubscriber;
+
 
     public static ConfigurationNode config;
     public static final Logger LOGGER = LoggerFactory.getLogger(Goliath.class);
@@ -160,6 +163,9 @@ public class Goliath {
 
         sessionManager = new ProxyPlayerSessionManager(redisManager, buildProxyId());
 
+        playerKickSubscriber = new PlayerKickSubscriber(redisManager, proxy);
+        playerKickSubscriber.start();
+
         serverHeartbeatService = new ServerHeartbeatService(proxy, this, redisManager);
         serverHeartbeatService.setStatus(ServerStatus.STARTING);
         serverHeartbeatService.start();
@@ -167,9 +173,7 @@ public class Goliath {
         sectorTransferService = new SectorTransferService(proxy, redisManager);
         punishRedisService.start();
         sectorTransferService.start();
-        proxy.getChannelRegistrar().register(
-                MinecraftChannelIdentifier.create("goliath", "location")
-        );
+        proxy.getChannelRegistrar().register(MinecraftChannelIdentifier.create("goliath", "location"));
 
         SnapshotRequestManager snapshotRequestManager = new SnapshotRequestManager(proxy);
 
@@ -395,17 +399,12 @@ public class Goliath {
         Path geoIpDatabase = dataDirectory.resolve("GeoLite2-City.mmdb");
 
         if (ipHashSecret == null || ipHashSecret.isBlank()) {
-            logger.error(
-                    "[Goliath] alts.ip-hash-secret is missing in config.yml."
-            );
+            logger.error("[Goliath] alts.ip-hash-secret is missing in config.yml.");
             return;
         }
 
         if (!Files.exists(geoIpDatabase)) {
-            logger.error(
-                    "[Goliath] GeoLite2-City.mmdb was not found at: {}",
-                    geoIpDatabase
-            );
+            logger.error("[Goliath] GeoLite2-City.mmdb was not found at: {}", geoIpDatabase);
             return;
         }
 
@@ -414,21 +413,11 @@ public class Goliath {
 
             IpHasher ipHasher = new IpHasher(ipHashSecret);
 
-            proxy.getEventManager().register(
-                    this,
-                    new PlayerIpConnectListener(
-                            playerIpRepository,
-                            geoIpService,
-                            ipHasher
-                    )
-            );
+            proxy.getEventManager().register(this, new PlayerIpConnectListener(playerIpRepository, geoIpService, ipHasher));
 
             logger.info("[Goliath] Alt detection enabled.");
         } catch (IOException exception) {
-            logger.error(
-                    "[Goliath] Could not load GeoLite2-City.mmdb.",
-                    exception
-            );
+            logger.error("[Goliath] Could not load GeoLite2-City.mmdb.", exception);
         }
     }
 
@@ -439,34 +428,23 @@ public class Goliath {
             Path configPath = dataDirectory.resolve("config.yml");
 
             if (!Files.exists(configPath)) {
-                try (InputStream inputStream =
-                             getClass()
-                                     .getClassLoader()
-                                     .getResourceAsStream("config.yml")) {
+                try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
 
                     if (inputStream == null) {
-                        throw new IOException(
-                                "config.yml not found in resources."
-                        );
+                        throw new IOException("config.yml not found in resources.");
                     }
 
                     Files.copy(inputStream, configPath);
                 }
             }
 
-            YamlConfigurationLoader loader =
-                    YamlConfigurationLoader.builder()
-                            .path(configPath)
-                            .build();
+            YamlConfigurationLoader loader = YamlConfigurationLoader.builder().path(configPath).build();
 
             config = loader.load();
 
             logger.info("[Goliath] Config loaded.");
         } catch (Exception exception) {
-            logger.error(
-                    "[Goliath] Failed to load config.",
-                    exception
-            );
+            logger.error("[Goliath] Failed to load config.", exception);
         }
     }
 
@@ -493,10 +471,7 @@ public class Goliath {
             try {
                 geoIpService.close();
             } catch (IOException exception) {
-                logger.error(
-                        "[Goliath] Could not close GeoIP database.",
-                        exception
-                );
+                logger.error("[Goliath] Could not close GeoIP database.", exception);
             }
         }
 
@@ -507,6 +482,7 @@ public class Goliath {
         if (redisManager != null) {
             redisManager.close();
         }
+        playerKickSubscriber.shutdown();
 
         instance = null;
 
