@@ -63,16 +63,11 @@ public class SfModeCommand implements SimpleCommand {
 
         Goliath.getInstance().getRedisManager().publish(CHANNEL, gson.toJson(new SfModeMessage(player.getUniqueId(), enabled)));
 
-
-        playerRepository.savePlayerDataOnly(playerObject);
-
         Component message;
 
         if (enabled) {
 
-            message = Component.text(
-                    "Staff mode is on now, all staff functions will hide on next log in and you won't be able to use any."
-            ).color(NamedTextColor.GRAY);
+            message = Component.text("Staff mode is on now, all staff functions will hide on next log in and you won't be able to use any.").color(NamedTextColor.GRAY);
             Goliath.commandUpdateMessenger.sendUpdate(player);
         } else {
 
