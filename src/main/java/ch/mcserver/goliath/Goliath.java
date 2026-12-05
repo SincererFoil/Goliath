@@ -7,7 +7,6 @@ import ch.mcserver.goliath.command.admin.GiveMediaCommand;
 import ch.mcserver.goliath.command.admin.GoliathCommand;
 import ch.mcserver.goliath.command.moderation.*;
 import ch.mcserver.goliath.command.moderation.punish.*;
-import ch.mcserver.goliath.command.staff.GmspCommand;
 import ch.mcserver.goliath.command.staff.SfModeCommand;
 import ch.mcserver.goliath.command.utility.FindPlayerCommand;
 import ch.mcserver.goliath.command.utility.WhereAmICommand;
@@ -33,7 +32,6 @@ import ch.mcserver.goliath.player.alts.IpHasher;
 import ch.mcserver.goliath.player.location.JoinController;
 import ch.mcserver.goliath.player.session.ProxyPlayerSessionManager;
 import ch.mcserver.goliath.pluginmessenger.CommandUpdateMessenger;
-import ch.mcserver.goliath.pluginmessenger.GmspMessenger;
 import ch.mcserver.goliath.pluginmessenger.GoliathTeleportMessenger;
 import ch.mcserver.goliath.rtp.RandomTeleportService;
 import ch.mcserver.goliath.sector.SectorTransferService;
@@ -190,16 +188,6 @@ public class Goliath {
         this.randomTeleportService = new RandomTeleportService(proxy, redisManager);
         randomTeleportService.start();
 
-        GmspMessenger gmspMessenger = new GmspMessenger(proxy);
-
-        ch.mcserver.goliath.pluginmessenger.CreativeMessenger creativeMessenger = new ch.mcserver.goliath.pluginmessenger.CreativeMessenger(proxy);
-
-
-        proxy.getEventManager().register(
-                this,
-                creativeMessenger
-        );
-
         proxy.getEventManager().register(
                 this,
                 new CommandHider()
@@ -213,16 +201,6 @@ public class Goliath {
         proxy.getEventManager().register(
                 this,
                 new PunishmentConnectListener()
-        );
-
-        proxy.getEventManager().register(
-                this,
-                new GmspServerSwitchListener(
-                        proxy,
-                        this,
-                        gmspMessenger,
-                        creativeMessenger
-                )
         );
 
         proxy.getEventManager().register(
@@ -282,14 +260,6 @@ public class Goliath {
                         .plugin(this)
                         .build(),
                 new SfModeCommand(proxy)
-        );
-
-        proxy.getCommandManager().register(
-                proxy.getCommandManager()
-                        .metaBuilder("gmsp")
-                        .plugin(this)
-                        .build(),
-                new GmspCommand(gmspMessenger, proxy)
         );
 
         proxy.getCommandManager().register(

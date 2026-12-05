@@ -50,9 +50,9 @@ public class ProxyPlayerManager {
                 );
 
                 Goliath.playerRepository.create(playerObject);
-            } else if (!playerObject.getusername().equals(player.getUsername())) {
+            } else if (!playerObject.getUsername().equals(player.getUsername())) {
                 Goliath.playerRepository.updateUsername(uuid, player.getUsername());
-                playerObject.setusername(player.getUsername());
+                playerObject.setUsername(player.getUsername());
             }
 
             addPlayer(playerObject);

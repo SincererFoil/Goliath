@@ -35,6 +35,7 @@ public class ProxyPlayerObject {
         this.username = username;
 
         this.sfmode = sfmode;
+        this.flySpeed = flySpeed;
 
         this.firstJoin = firstJoin;
         this.lastJoin = lastJoin;
