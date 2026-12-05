@@ -26,7 +26,6 @@ public class ProxyPlayerManager {
         return players.containsKey(uuid);
     }
 
-
     public static void removePlayer(UUID uuid) {
         players.remove(uuid);
     }
@@ -35,68 +34,40 @@ public class ProxyPlayerManager {
         UUID uuid = player.getUniqueId();
 
         try {
-            ProxyPlayerObject playerObject;
+            ProxyPlayerObject playerObject = Goliath.playerRepository.loadPlayer(uuid);
 
-            if (Goliath.playerRepository.exists(uuid)) {
-                playerObject = Goliath.playerRepository.loadPlayer(uuid);
-                playerObject.setSfmode(false);
-
-                if (!playerObject.getName().equals(player.getUsername())) {
-                    playerObject.setName(player.getUsername());
-                    Goliath.playerRepository.save(playerObject);
-                }
-
-            } else {
+            if (playerObject == null) {
                 long now = System.currentTimeMillis();
 
                 playerObject = new ProxyPlayerObject(
                         uuid,
                         player.getUsername(),
-                        "Player",
-                        "none",
-                        false,
-                        false,
                         false,
                         0.1f,
                         now,
                         now,
-                        false,
                         new ArrayList<>()
                 );
 
                 Goliath.playerRepository.create(playerObject);
+            } else if (!playerObject.getusername().equals(player.getUsername())) {
+                Goliath.playerRepository.updateUsername(uuid, player.getUsername());
+                playerObject.setusername(player.getUsername());
             }
 
             addPlayer(playerObject);
 
-        } catch (Exception e) {
-            Goliath.LOGGER.error("Failed to load player data for {}", uuid, e);
+        } catch (Exception exception) {
+            Goliath.LOGGER.error("Failed to load player data for {}", uuid, exception);
 
             player.disconnect(Component.text(
-                    "We dont know what happened here! You should make a ticket #DBLF054",
+                    "Your player data could not be loaded.",
                     NamedTextColor.RED
             ));
         }
     }
 
     public static void unloadPlayer(Player player) {
-        UUID uuid = player.getUniqueId();
-
-        ProxyPlayerObject playerObject = getPlayer(uuid);
-
-        if (playerObject == null) {
-            return;
-        }
-
-        playerObject.setSfmode(false);
-        try {
-            Goliath.playerRepository.savePlayerDataOnly(playerObject);
-        } catch (Exception e) {
-            Goliath.LOGGER.error("Failed to save player data for {}", uuid, e);
-        } finally {
-            removePlayer(uuid);
-        }
+        removePlayer(player.getUniqueId());
     }
-
-
 }

@@ -10,53 +10,34 @@ public class ProxyPlayerObject {
 
     private UUID uuid;
 
-    private String name;
-    private String prefix;
-
-    private String currentServer;
+    private String username;
 
     private boolean sfmode;
-    private boolean debugMode;
-    private boolean gmsp;
 
     private float flySpeed;
 
     private long firstJoin;
     private long lastJoin;
-    private boolean creative;
 
     private List<PlayerPunishment> punishments = new ArrayList<>();
 
     public ProxyPlayerObject(
             UUID uuid,
-            String name,
-            String prefix,
-            String currentServer,
+            String username,
             boolean sfmode,
-            boolean debugMode,
-            boolean gmsp,
             float flySpeed,
             long firstJoin,
             long lastJoin,
-            boolean creative,
             List<PlayerPunishment> punishments
     ) {
 
         this.uuid = uuid;
-        this.name = name;
-        this.prefix = prefix;
-
-        this.currentServer = currentServer;
+        this.username = username;
 
         this.sfmode = sfmode;
-        this.debugMode = debugMode;
-        this.gmsp = gmsp;
-
-        this.flySpeed = flySpeed;
 
         this.firstJoin = firstJoin;
         this.lastJoin = lastJoin;
-        this.creative = creative;
 
         if (punishments != null) {
             this.punishments = punishments;
@@ -67,100 +48,56 @@ public class ProxyPlayerObject {
         return uuid;
     }
 
-    public String getName() {
-        return name;
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
     }
 
-    public String getPrefix() {
-        return prefix;
+    public String getUsername() {
+        return username;
     }
 
-    public String getCurrentServer() {
-        return currentServer;
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public boolean isSfmode() {
         return sfmode;
     }
 
-    public boolean isDebugMode() {
-        return debugMode;
-    }
-
-    public boolean isGmsp() {
-        return gmsp;
+    public void setSfmode(boolean sfmode) {
+        this.sfmode = sfmode;
     }
 
     public float getFlySpeed() {
         return flySpeed;
     }
 
-    public long getFirstJoin() {
-        return firstJoin;
-    }
-
-    public long getLastJoin() {
-        return lastJoin;
-    }
-
-    public boolean isCreative() {
-        return creative;
-    }
-
-    public List<PlayerPunishment> getPunishments() {
-        return punishments;
-    }
-
-    public void setUuid(UUID uuid) {
-        this.uuid = uuid;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setPrefix(String prefix) {
-        this.prefix = prefix;
-    }
-
-    public void setCurrentServer(String currentServer) {
-        this.currentServer = currentServer;
-    }
-
-    public void setSfmode(boolean sfmode) {
-        this.sfmode = sfmode;
-    }
-
-    public void setDebugMode(boolean debugMode) {
-        this.debugMode = debugMode;
-    }
-
-    public void setGmsp(boolean gmsp) {
-        this.gmsp = gmsp;
-    }
-
     public void setFlySpeed(float flySpeed) {
         this.flySpeed = flySpeed;
+    }
+
+    public long getFirstJoin() {
+        return firstJoin;
     }
 
     public void setFirstJoin(long firstJoin) {
         this.firstJoin = firstJoin;
     }
 
+    public long getLastJoin() {
+        return lastJoin;
+    }
+
     public void setLastJoin(long lastJoin) {
         this.lastJoin = lastJoin;
     }
 
-    public void setCreative(boolean creative) {
-        this.creative = creative;
+    public List<PlayerPunishment> getPunishments() {
+        return punishments;
     }
 
     public void setPunishments(List<PlayerPunishment> punishments) {
         this.punishments = punishments;
-    }
-
-    public void addPunishment(PlayerPunishment punishment) {
-        this.punishments.add(punishment);
     }
 
     public void removePunishment(PlayerPunishment punishment) {
