@@ -104,6 +104,8 @@ public class Goliath {
 
     private PlayerKickSubscriber playerKickSubscriber;
 
+    private PunishmentService punishmentService;
+
 
     public static ConfigurationNode config;
     public static final Logger LOGGER = LoggerFactory.getLogger(Goliath.class);
@@ -178,8 +180,10 @@ public class Goliath {
         HistoryEventRepository historyRepository = new HistoryEventRepository(mongoDBManager.getCollection("history_events"));
         AnticheatPunishRepository anticheatPunishRepository = new AnticheatPunishRepository(mongoDBManager.getCollection("anticheat_punishments"), proxyName);
 
+        this.punishmentService = new PunishmentService();
+
         HistroyLogTypes historyLogTypes = new HistroyLogTypes(proxy, snapshotRequestManager, historyRepository);
-        anticheatFlagSubscriber = new AnticheatFlagSubscriber(redisManager, proxy, anticheatPunishRepository);
+        anticheatFlagSubscriber = new AnticheatFlagSubscriber(redisManager, proxy, anticheatPunishRepository, punishmentService);
 
         anticheatFlagSubscriber.start();
         networkPlayerRegistryService = new NetworkPlayerRegistryService(proxy, this, redisManager);

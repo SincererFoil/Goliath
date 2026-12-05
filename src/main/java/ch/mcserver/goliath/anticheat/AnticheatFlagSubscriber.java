@@ -2,6 +2,7 @@ package ch.mcserver.goliath.anticheat;
 
 import ch.mcserver.goliath.Goliath;
 import ch.mcserver.goliath.anticheat.alert.AnticheatAlert;
+import ch.mcserver.goliath.command.moderation.punish.PunishmentService;
 import ch.mcserver.goliath.database.mongodb.repository.AnticheatPunishRepository;
 import ch.mcserver.goliath.database.redis.RedisManager;
 import com.google.gson.Gson;
@@ -35,13 +36,16 @@ public class AnticheatFlagSubscriber {
 
     private final ProxyServer proxy;
 
+    private final PunishmentService service;
+
     private final AnticheatPunishRepository anticheatPunishRepository;
 
 
-    public  AnticheatFlagSubscriber(RedisManager redisManager, ProxyServer proxy, AnticheatPunishRepository anticheatPunishRepository) {
+    public  AnticheatFlagSubscriber(RedisManager redisManager, ProxyServer proxy, AnticheatPunishRepository anticheatPunishRepository, PunishmentService service) {
         this.redisManager = redisManager;
         this.proxy = proxy;
         this.anticheatPunishRepository = anticheatPunishRepository;
+        this.service = service;
     }
 
     public void start() {
@@ -82,11 +86,19 @@ public class AnticheatFlagSubscriber {
 
                         UUID punishmentUuid = UUID.randomUUID();
 
+                        PunishmentService.PunishmentResult result = service.punishPlayer(
+                                flagMessage.flagData().playerUuid(),
+                                flagMessage.punishReason(),
+                                "Console",
+                                flagMessage.banId(),
+                                punishmentUuid.toString()
+                        );
+
+                        if (result == null) {
+                            return;
+                        }
+
                         anticheatPunishRepository.createPunishmentLog(flagMessage, ping, punishmentUuid);
-
-                        proxy.getCommandManager().executeAsync(proxy.getConsoleCommandSource(), "offend " + flagMessage.flagData().playerName() + " "
-                        + flagMessage.punishReason() + " note: " + punishmentUuid);
-
                     }
                 };
 
