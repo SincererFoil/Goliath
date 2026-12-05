@@ -78,7 +78,7 @@ public class AltsCommand implements SimpleCommand {
                 return punishment.getExpiresAt() != null && punishment.getExpiresAt().isAfter(now);
             });
 
-            String playerName = linkedAccountObject.getName();
+            String playerName = linkedAccountObject.getUsername();
 
             boolean online = Goliath.getInstance().getNetworkPlayerRegistry().getOnlinePlayerNames().stream()
                     .anyMatch(name -> name.equalsIgnoreCase(playerName));
@@ -87,16 +87,16 @@ public class AltsCommand implements SimpleCommand {
 
 
             if (banned) {
-                linkedAccountColorList.put(linkedAccountObject.getName(), NamedTextColor.RED);
+                linkedAccountColorList.put(linkedAccountObject.getUsername(), NamedTextColor.RED);
             } else if (online) {
-                linkedAccountColorList.put(linkedAccountObject.getName(), NamedTextColor.GREEN);
+                linkedAccountColorList.put(linkedAccountObject.getUsername(), NamedTextColor.GREEN);
             } else {
-                linkedAccountColorList.put(linkedAccountObject.getName(), NamedTextColor.GRAY);
+                linkedAccountColorList.put(linkedAccountObject.getUsername(), NamedTextColor.GRAY);
             }
         });
 
         boolean playerOnline = Goliath.getInstance().getNetworkPlayerRegistry().getOnlinePlayerNames().stream()
-                .anyMatch(name -> name.equalsIgnoreCase(player.getName()));
+                .anyMatch(name -> name.equalsIgnoreCase(player.getUsername()));
 
         Component message = getComponent(playerOnline, player);
 
@@ -143,7 +143,7 @@ public class AltsCommand implements SimpleCommand {
         NamedTextColor playerColor = playerOnline ? NamedTextColor.GREEN : NamedTextColor.GRAY;
 
         Component message = Component.text("Alts for ", NamedTextColor.WHITE)
-                .append(Component.text(player.getName() + ". ", playerColor))
+                .append(Component.text(player.getUsername() + ". ", playerColor))
                 .append(Component.text("[", NamedTextColor.WHITE))
                 .append(Component.text("Offline", NamedTextColor.GRAY))
                 .append(Component.text("] ", NamedTextColor.WHITE))

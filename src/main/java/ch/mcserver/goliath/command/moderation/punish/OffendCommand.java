@@ -180,13 +180,13 @@ public class OffendCommand implements SimpleCommand {
         if (isPermanent) {
             invocation.source().sendMessage(
                     Component.text("Permanently banned player ", NamedTextColor.RED)
-                            .append(Component.text(targetObject.getName(), NamedTextColor.WHITE))
+                            .append(Component.text(targetObject.getUsername(), NamedTextColor.WHITE))
                             .append(Component.text(" with reason:", NamedTextColor.RED))
             );
         } else {
             invocation.source().sendMessage(
                     Component.text("Temporarily banned player ", NamedTextColor.RED)
-                            .append(Component.text(targetObject.getName(), NamedTextColor.WHITE))
+                            .append(Component.text(targetObject.getUsername(), NamedTextColor.WHITE))
                             .append(Component.text(" for ", NamedTextColor.RED))
                             .append(Component.text(durationText, NamedTextColor.WHITE))
                             .append(Component.text(" with reason:", NamedTextColor.RED))

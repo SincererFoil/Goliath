@@ -95,7 +95,7 @@ public class CheckBanCommand implements SimpleCommand {
                 : Component.text(reason, NamedTextColor.WHITE);
 
         if (activePunishment.isPermanent()) {
-            Component message = Component.text(playerObject.getName(), NamedTextColor.WHITE)
+            Component message = Component.text(playerObject.getUsername(), NamedTextColor.WHITE)
                     .append(Component.text(" is currently permanently banned. ", NamedTextColor.RED))
                     .append(Component.text("This user was banned by ", NamedTextColor.RED))
                     .append(Component.text(staffName, NamedTextColor.WHITE))
@@ -116,7 +116,7 @@ public class CheckBanCommand implements SimpleCommand {
                 Duration.between(now, activePunishment.getExpiresAt())
         );
 
-        Component message = Component.text(playerObject.getName(), NamedTextColor.WHITE)
+        Component message = Component.text(playerObject.getUsername(), NamedTextColor.WHITE)
                 .append(Component.text(" is currently banned for another ", NamedTextColor.RED))
                 .append(Component.text(duration, NamedTextColor.WHITE))
                 .append(Component.text(". This user was banned by ", NamedTextColor.RED))

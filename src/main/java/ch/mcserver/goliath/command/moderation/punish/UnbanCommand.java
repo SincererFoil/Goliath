@@ -78,7 +78,7 @@ public class UnbanCommand implements SimpleCommand {
 
         invocation.source().sendMessage(
                 Component.text("Unbanned player ", NamedTextColor.GREEN)
-                        .append(Component.text(playerObject.getName(), NamedTextColor.WHITE))
+                        .append(Component.text(playerObject.getUsername(), NamedTextColor.WHITE))
         );
     }
 

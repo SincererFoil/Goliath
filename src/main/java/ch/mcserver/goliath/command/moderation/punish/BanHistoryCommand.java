@@ -68,7 +68,7 @@ public class BanHistoryCommand implements SimpleCommand {
                     : Component.text(reason, NamedTextColor.RED);
 
             Component entry = Component.text((i + 1) + ". ", NamedTextColor.RED)
-                    .append(Component.text(player.getName(), NamedTextColor.WHITE));
+                    .append(Component.text(player.getUsername(), NamedTextColor.WHITE));
 
             if (punishment.isPermanent()) {
                 if (punishment.isActive()) {

@@ -32,7 +32,8 @@ public class GoliathTeleportMessenger {
 
         ProxyPlayerObject staffObject = getPlayer(staff.getUniqueId());
 
-        boolean gmspEnabled = staffObject != null && staffObject.isGmsp();
+        // gmsp/gamemode state now lives in Paper-Core; proxy no longer forces spectator on GTP
+        boolean gmspEnabled = false;
 
         ByteArrayDataOutput out = ByteStreams.newDataOutput();
 
